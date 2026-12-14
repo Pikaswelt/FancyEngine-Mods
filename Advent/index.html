@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Winterlichter</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#f8f6ec;background:radial-gradient(ellipse at 86% 0%,#235452,transparent 58%),linear-gradient(145deg,#102639,#0a1725);min-height:100vh;font:15px/1.45 "Segoe UI",sans-serif}
+main{max-width:760px;margin:auto;padding:clamp(16px,4vw,36px)}
+header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:20px}
+small{font-size:11px;letter-spacing:2.5px;text-transform:uppercase;font-weight:600;color:#f5d399}
+h1{font:normal clamp(31px,6.6vw,52px) Georgia,serif;letter-spacing:-1px;margin:6px 0}
+p{margin:0;color:#c3d6d9}
+svg{width:24%;max-width:150px;flex-shrink:0}
+button{color:inherit;font:inherit;cursor:pointer;border:none}
+button:focus-visible{outline:3px solid white;outline-offset:3px}
+#doors{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+#doors button{position:relative;min-height:68px;font:24px Georgia,serif;font-variant-numeric:tabular-nums;border:1px solid #ffffff24;background:#ffffff08;border-radius:16px 16px 5px 5px;transition:background .16s}
+#doors button:disabled{color:#a7bdc6;cursor:default}
+#doors button:not(:disabled):hover{background:#ffffff1a}
+#doors button.today{border-color:#ffdc94;color:#ffdf9d;background:#f8cf871a;box-shadow:inset 0 0 0 4px #172e35,inset 0 0 0 5px #ffdc9455}
+#doors button.today:after{content:"✦";position:absolute;top:3px;right:8px;font-size:15px}
+#doors button.open{border-color:var(--tone);color:var(--tone);background:color-mix(in srgb,var(--tone) 12%,#0b1926)}
+#doors button.open:after{content:"✓";font:12px "Segoe UI";position:absolute;right:7px;top:3px}
+footer{padding:18px 0 0;margin-top:18px;border-top:1px solid #ffffff28;flex-wrap:wrap}
+strong{font-size:17px;font-weight:600}
+#detail{font-size:13px;margin-top:4px}
+#apply{background:#f6d69d;color:#15232f;font-weight:600;border-radius:8px;padding:10px 15px}
+#apply:disabled{opacity:.7}
+#sample{width:38px;height:38px;border-radius:50%;border:2px solid #ffffff75}
+@media(max-width:500px){#doors{grid-template-columns:repeat(4,1fr);gap:7px}#doors button{min-height:51px}}
+</style>
+<main>
+<header>
+<div><small>Advent · FancyEngine</small><h1>Winterlichter</h1><p id="count"></p></div>
+<svg viewBox="0 0 150 115" aria-hidden="true">
+<circle cx="87" cy="51" r="41" fill="#ffdf9d"/>
+<path d="M88 96 114 55 145 99M4 98 50 42 100 104" fill="#4d8580"/>
+<path d="m32 64 18-22 19 24-19-9-5 8-3-7Z" fill="#dbebde"/>
+<path id="pine" d="M47 104h53L87 87h8L82 69h7L74 43 58 69h7L52 87h8Z" fill="#133837"/>
+<use href="#pine" transform="translate(63 31) scale(.7)"/>
+<path d="M7 105Q70 93 141 104" fill="none" stroke="#bad9cf" stroke-width="2"/>
+<path d="M23 18v15m-7-8h14m98-11v10m-5-5h10M6 57h9m-4-5v10" fill="none" stroke="#fff1cd" stroke-width="2"/>
+</svg>
+</header>
+<div id="doors" aria-label="Türchen"></div>
+<footer aria-live="polite">
+<div class="line"><span id="sample" hidden></span><div><strong id="reward"></strong><p id="detail"></p></div></div>
+<button id="apply" hidden>Als Akzent verwenden</button>
+</footer>
+</main>
+<script>
+const colors = [
+  ['Eisblau','#86CFFF'],['Zimt','#ED9869'],['Tannengrün','#4FCBA0'],['Sternenstaub','#CEB0FF'],
+  ['Glühwein','#FF7094'],['Kerzenschein','#FFCF76'],['Schneekristall','#BBE8F4'],['Stechpalme','#82D181'],
+  ['Zuckerstange','#F98882'],['Frostbeere','#DF8CDB'],['Mondlicht','#B4BFFF'],['Honigkuchen','#DDB277'],
+  ['Gletschereis','#62DFEF'],['Nordlicht','#5CE5BD'],['Winterrose','#FFACC5'],['Silbertanne','#9BB9AE'],
+  ['Abendhimmel','#9694FF'],['Mandarine','#FFAC55'],['Eiskristall','#D4EDFF'],['Mistelzweig','#BBDD78'],
+  ['Schneelavendel','#D3CAFF'],['Kaminfeuer','#FF7852'],['Polarnacht','#699FFF'],['Weihnachtsgold','#FFDA65']
+];
+const el = id => document.getElementById(id);
+let busy = false;
+function fail(error) { el('detail').textContent = error.message; }
+async function draw(selected) {
+  const {date, claims, accent} = await fancy.call('context');
+  const [year, month, day] = date.split('-').map(Number);
+  const available = month === 12 && day <= 24;
+  const unlocked = new Set(claims.filter(key => key.slice(5,8) === '12-').map(key => Number(key.slice(8))));
+  el('count').textContent = unlocked.size + ' von 24 Farben gesammelt';
+  el('doors').replaceChildren();
+  colors.forEach(([name, hex], index) => {
+    const n = index + 1, today = available && n === day, open = unlocked.has(n);
+    const door = document.createElement('button');
+    door.textContent = n;
+    door.disabled = !today && !open;
+    door.className = open ? 'open' : today ? 'today' : '';
+    door.style.setProperty('--tone',hex);
+    door.setAttribute('aria-label', n + '. Dezember · ' + (open ? name : today ? 'Jetzt öffnen' : 'Geschlossen'));
+    door.onclick = async () => {
+      if (busy) return;
+      busy = true;
+      try {
+        if (today && !claims.includes(date)) await fancy.call('daily.claim',date);
+        await draw(n);
+      } catch (e) { fail(e); } finally { busy = false; }
+    };
+    el('doors').append(door);
+  });
+  const n = selected || (available && claims.includes(date) ? day : 0);
+  const show = unlocked.has(n);
+  el('apply').hidden = el('sample').hidden = !show;
+  if (!show) {
+    el('reward').textContent = available ? 'Türchen ' + day + ' wartet auf dich' : 'Bis zum nächsten Advent';
+    el('detail').textContent = available ? 'Öffne heute dein Türchen und entdecke die Farbe.' :
+      'Ab 1. Dezember ' + (month === 12 ? year + 1 : year) + ' gibt es wieder täglich eine Farbe.';
+    return;
+  }
+  const [name, hex] = colors[n-1];
+  el('sample').style.background = hex;
+  el('reward').textContent = name;
+  el('detail').textContent = n + '. Dezember · ' + hex;
+  el('apply').disabled = accent.toUpperCase() === hex;
+  el('apply').textContent = el('apply').disabled ? 'Aktueller Akzent' : 'Als Akzent verwenden';
+  el('apply').onclick = async () => {
+    try { await fancy.call('theme.apply',hex); await draw(n); }
+    catch (e) { fail(e); }
+  };
+}
+fancy.on('day', () => draw().catch(fail));
+draw().catch(fail);
+</script>
+</html>

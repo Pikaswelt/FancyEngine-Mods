@@ -1,0 +1,8 @@
+{
+  "api": 1,
+  "id": "beispiel.fokus",
+  "name": "Fokusrunden",
+  "version": "1.0.0",
+  "description": "Zähle deine Konzentrationsphasen und wechsle bei Bedarf ins Arbeitsprofil.",
+  "permissions": ["storage", "profiles"]
+}

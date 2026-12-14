@@ -1,0 +1,9 @@
+{
+  "api": 1,
+  "id": "fancy.advent",
+  "name": "Adventskalender",
+  "description": "Vom 1. bis 24. Dezember wartet täglich eine neue Akzentfarbe. Mit Autostart öffnet sich der Kalender, solange dein heutiges Türchen noch zu ist.",
+  "version": "1.0.0",
+  "permissions": ["daily", "theme"],
+  "startup": { "month": 12, "from": 1, "to": 24 }
+}
